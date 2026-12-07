@@ -3,14 +3,16 @@
     require_once 'session.php';
     $name = $_SESSION["name"];
     $email = $_SESSION["email"];
+    $uid = $_SESSION["uid"];
     try {
-        $sql = "SELECT LName, Password FROM users WHERE Email='$email'";
+        $sql = "SELECT LName, Password, CreateTime FROM users WHERE Email='$email'";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
         $result = $stmt->get_result();
         $row = $result->fetch_row();
         $lname = $row[0];
         $hash = $row[1];
+        $time = $row[2];
     } catch (Throwable $e){
         print_r($e);
         header("Location: index.php");
@@ -92,10 +94,32 @@
                         </form>
                     </div>
                 </div>
-
+                <div style="justify-content: center;">
+                    <?php 
+                        // i did this because i think it looks kind of cool but you can remove it if you dont like it
+                        echo "<br>";
+                        if($uid < 10) {
+                            echo "User ID (UID): 000" . $uid . "<br>";
+                        } else if ($uid < 100) {
+                            echo "User ID (UID): 00" . $uid . "<br>";
+                        } else if ($uid < 1000) {
+                            echo "User ID (UID): 0" . $uid . "<br>";
+                        } else {
+                            echo "User ID (UID): " . $uid . "<br>";
+                        }
+                        echo "Account Creation Time: " . date("F j, y", strtotime($time));
+                    ?>
+                </div>
             </div>
         </div>
     </main>
 
+    <footer class="bg-dark text-white mt-10">
+
+        <div class="container text-center">
+            <p class="mb-1">Smartbase Store Finder</p>
+        </div>
+    
+    </footer>
 </body>
 </html>
