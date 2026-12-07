@@ -38,7 +38,6 @@
 
             </nav>
             <nav class="d-flex gap-5">
-                <a href="login.php" class="text-white text-decoration-none">Login</a>
                 <a href="index.php" class="text-white text-decoration-none">Home</a>
             </nav>
         </div>
