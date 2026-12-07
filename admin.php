@@ -50,6 +50,16 @@
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
                         <h3 class="text-center mb-4">Update your Information</h3>
+                        <?php if (isset($_SESSION['success'])){
+                            echo "<p class='text-success'>" . $_SESSION['success'] . "</p>";
+                            unset($_SESSION['success']);
+                        } 
+                        ?>
+                        <?php if (isset($_SESSION['error'])){
+                            echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
+                            unset($_SESSION['error']);
+                        } 
+                        ?>
                         
                         <form action="admin_handler.php" method="post">
                             
@@ -89,4 +99,3 @@
 
 </body>
 </html>
-
