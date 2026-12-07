@@ -68,6 +68,16 @@ session_start();
     </header>
 
     <main class="container py-2 flex-grow-1">
+        <?php if (isset($_SESSION['success'])){
+            echo "<p class='text-success'>" . $_SESSION['success'] . "</p>";
+            unset($_SESSION['success']);
+        } 
+        ?>
+        <?php if (isset($_SESSION['error'])){
+            echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
+            unset($_SESSION['error']);
+        }
+        ?>
         <br>
         <h2>Select a Store</h2>
         <br>
