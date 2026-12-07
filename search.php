@@ -41,7 +41,7 @@ $stockStatuses = $conn->query(
 );
 
 // Get all stores
-$storeResult = $conn->query("SELECT StoreID, Name FROM store ORDER BY Name");
+$storeResult = $conn->query("SELECT StoreID, Name, BannerURL FROM store ORDER BY Name");
 
 $stores = [];
 
@@ -468,6 +468,24 @@ $suggestions = $conn->query(
         </div>
 
     </form>
+
+    <?php
+    $activeStores = array_filter($stores, fn($s) => in_array($s['StoreID'], $selectedStores));
+    ?>
+    <?php if (!empty($activeStores)): ?>
+        <div class="row g-3 mb-4">
+            <?php foreach ($activeStores as $activeStore): ?>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body text-center">
+                            <?= renderStoreBanner($activeStore['BannerURL'] ?? null, $activeStore['Name'] ?? 'Store') ?>
+                            <h5 class="card-title mb-0"><?= htmlspecialchars($activeStore['Name']) ?></h5>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
     <h2 class="mb-4">
         <?= $keyword ? "Search Results" : "All Products" ?>

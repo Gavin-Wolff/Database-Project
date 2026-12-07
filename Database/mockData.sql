@@ -14,20 +14,20 @@ VALUES
 
 -- 2. STORES
 INSERT INTO store
-(StoreID, LocationID, Name, Type, PriceRating, HoursOfOperation, CustomerReviews)
+(StoreID, LocationID, Name, Type, PriceRating, HoursOfOperation, CustomerReviews, BannerURL)
 VALUES
-(1, 1, 'Moscow Market', 'Grocery', 2, '8 AM - 9 PM', 4.20),
-(2, 1, 'Moscow Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.50),
-(3, 2, 'Pullman Market', 'Grocery', 2, '8 AM - 9 PM', 4.10),
-(4, 2, 'Pullman Foods', 'Grocery', 3, '7 AM - 10 PM', 4.30),
-(5, 3, 'Lewiston Market', 'Grocery', 2, '8 AM - 9 PM', 4.00),
-(6, 3, 'Lewiston Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.40),
-(7, 1, 'Moscow Walmart', 'Department', 1, '6 AM - 11 PM', 4.0),
-(8, 1, 'Moscow WinCo Foods', 'Grocery', 1, 'Open 24 Hours', 4.5),
-(9, 1, 'Moscow SafeWay', 'Grocery', 3, '6 AM - 12 AM', 4.2),
-(10, 1, 'Moscow Target', 'Department', 2, '7 AM - 10 PM', 4.0),
-(11, 2, 'Pullman Walmart', 'Department', 1, '6 AM - 11 PM', 4.0),
-(12, 1, 'Home Depot', 'Hardware', 3, '6 AM - 9 PM', 3.8);
+(1, 1, 'Moscow Market', 'Grocery', 2, '8 AM - 9 PM', 4.20, 'Assets/MoscowMarket.jpg'),
+(2, 1, 'Moscow Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.50, 'Assets/MoscowFresh.jpg'),
+(3, 2, 'Pullman Market', 'Grocery', 2, '8 AM - 9 PM', 4.10, 'Assets/PullmanMarket.jpg'),
+(4, 2, 'Pullman Foods', 'Grocery', 3, '7 AM - 10 PM', 4.30, 'Assets/PullmanFoods.jpg'),
+(5, 3, 'Lewiston Market', 'Grocery', 2, '8 AM - 9 PM', 4.00, 'Assets/LewistonMarket.jpg'),
+(6, 3, 'Lewiston Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.40, 'Assets/LewistonFresh.jpg'),
+(7, 1, 'Moscow Walmart', 'Department', 1, '6 AM - 11 PM', 4.0, 'Assets/Walmart.jpg'),
+(8, 1, 'Moscow WinCo Foods', 'Grocery', 1, 'Open 24 Hours', 4.5, 'Assets/WinCo.jpg'),
+(9, 1, 'Moscow SafeWay', 'Grocery', 3, '6 AM - 12 AM', 4.2, 'Assets/Safeway.jpg'),
+(10, 1, 'Moscow Target', 'Department', 2, '7 AM - 10 PM', 4.0, 'Assets/Target.jpg'),
+(11, 2, 'Pullman Walmart', 'Department', 1, '6 AM - 11 PM', 4.0, 'Assets/Walmart.jpg'),
+(12, 1, 'Home Depot', 'Hardware', 3, '6 AM - 9 PM', 3.8, 'Assets/HomeDepot.jpg');
 
 -- 3. CATEGORIES
 INSERT INTO item

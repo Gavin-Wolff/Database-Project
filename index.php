@@ -2,7 +2,7 @@
 require_once 'db.php';
 
 // Retrieve all stores from the database
-$sql = "SELECT Name, HoursOfOperation FROM store ORDER BY Name";
+$sql = "SELECT Name, HoursOfOperation, BannerURL FROM store ORDER BY Name";
 $result = $conn->query($sql);
 session_start();
 ?>
@@ -91,9 +91,7 @@ session_start();
                     <a href="search.php?store=<?php echo urlencode($store['Name']); ?>"
                        class="storeCard">
 
-                        <div class="store-image">
-                            Store Image
-                        </div>
+                        <?= renderStoreBanner($store['BannerURL'] ?? null, $store['Name'] ?? 'Store') ?>
 
                         <h3><?php echo htmlspecialchars($store['Name']); ?></h3>
 
@@ -108,6 +106,8 @@ session_start();
                 <p>No stores found.</p>
 
             <?php } ?>
+
+        </div>
 
     </main>
 
