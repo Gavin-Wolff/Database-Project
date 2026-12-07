@@ -64,7 +64,8 @@ CREATE TABLE `store` (
   `Type` varchar(60) NOT NULL,
   `PriceRating` tinyint(3) UNSIGNED DEFAULT NULL,
   `HoursOfOperation` varchar(160) DEFAULT NULL,
-  `CustomerReviews` decimal(3,2) DEFAULT NULL
+  `CustomerReviews` decimal(3,2) DEFAULT NULL,
+  `BannerURL` varchar(500) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
