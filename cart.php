@@ -133,7 +133,7 @@
                         <p style="color: black;"><?php echo htmlspecialchars($store['Name']); ?></p>
                         <p style="color: black; display: inline;">Price: </p><p style="display: inline;">$<?php echo htmlspecialchars($store['Price']); ?></p>
                         <?php 
-                            if($_SESSION['cost_savings'] == true) {
+                            if(isset($_SESSION['cost_savings']) && $_SESSION['cost_savings'] == true) {
                                 $thisStore = $store['StoreID'];
                                 $ret = [];
                                 $ret = find_lowest_price($store['ItemID'], $conn);
