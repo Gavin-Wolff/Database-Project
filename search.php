@@ -1,5 +1,6 @@
 <?php
 require_once 'db.php';
+session_start();
 
 // Get the search keyword
 $keyword = $_GET['keyword'] ?? '';
@@ -264,17 +265,46 @@ $suggestions = $conn->query(
             <h1 class="text-white">Smartbase Store Finder</h1>
 
             <nav class="d-flex gap-5">
-                <a href="index.php" class="text-white text-decoration-none">
-                    Home
-                </a>
+                <?php if(isset($_SESSION['uid'])) {
 
-                <a href="login.php" class="text-white text-decoration-none">
-                    Log In
-                </a>
+                    echo 
+                        "<a href='cart.php' class='text-white text-decoration-none'>
+                            Shopping Cart
+                        </a>";
 
-                <a href="register.php" class="text-white text-decoration-none">
-                    Register
-                </a>
+                    echo
+                        "<a href='index.php' class='text-white text-decoration-none'>
+                            Home 
+                        </a>";
+
+                    echo
+                        "<a href='admin.php' class='text-white text-decoration-none'>
+                            Account Management
+                        </a>";
+
+                    echo
+                        "<a href='logout.php' class='text-white text-decoration-none'>
+                            Log Out
+                        </a>";
+
+                    } else {
+
+                    echo
+                        "<a href='index.php' class='text-white text-decoration-none'>
+                            Home 
+                        </a>";
+
+                    echo 
+                        "<a href='login.php' class='text-white text-decoration-none'>
+                            Log In
+                        </a>";
+
+                    echo
+                        "<a href='register.php' class='text-white text-decoration-none'>
+                            Register
+                        </a>";
+                    }
+                ?>
             </nav>
         </div>
     </header>
@@ -561,6 +591,12 @@ $suggestions = $conn->query(
     </div>
 
 </main>
-
+    
+<footer class="bg-dark text-white mt-10" style="margin-top: auto;">
+    <div class="container text-center">
+        <p class="mb-1">Smartbase Store Finder</p>
+    </div>
+</footer>
+    
 </body>
 </html>
