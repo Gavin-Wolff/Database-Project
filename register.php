@@ -59,9 +59,15 @@
                     <label for="email" style="color: rgb(12, 87, 52);">Email Address:</label>
                     <input type="text" id="email" name="email" required placeholder="victor@spurs.com" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
 
-                    <label for="password" style="color: rgb(12, 87, 52);">Password:</label>
-                    <input type="password" id="password" name="password" required placeholder="************" class="form-control rounded-3 border border-1 border-secondary-subtle"><br><br>
+                    <p>Password must be at least 8 characters long.</p>
 
+                    <label for="password" style="color: rgb(12, 87, 52);">Password:</label>
+                    <input type="password" id="password" name="password" required placeholder="************" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
+                    
+                    <label for="confirm" style="color: rgb(12, 87, 52);">Confirm Password:</label>
+                    <input type="password" id="confirm" name="confirm" required placeholder="************" class="form-control rounded-3 border border-1 border-secondary-subtle">
+                    <br>
+                    <br>
                     <div class="row">
                         <div class="col-sm-2">
                             <button type="submit" class="btn btn-success rounded-3">Register</button>
