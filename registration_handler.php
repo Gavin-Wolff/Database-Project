@@ -11,12 +11,28 @@
     $lname = $_POST['lname'];
     $email = $_POST['email'];
     $password = $_POST['password'];
+    $confirm = $_POST['confirm'];
+
+    // check password is the same as confirm password, and that the pass is at least 8 characters long
+    if(!($password == $confirm)) {
+        $_SESSION['error'] = "Password and Confirm Password do not match. Please try again.";
+        header("Location: register.php");
+        exit;
+    }
+
+    if((strlen($password) < 8)) {
+        $_SESSION['error'] = "Password be at least 8 characters long. Please try again.";
+        header("Location: register.php");
+        exit;
+    }
+
     // we use argon2id salted hash rather than plain text passwords
     $p_hash = password_hash($password, PASSWORD_ARGON2ID);
 
     try {
-        $sql = "INSERT INTO users (FName, LName, Email, Password) VALUES ('$fname', '$lname', '$email', '$p_hash');";
+        $sql = "INSERT INTO users (FName, LName, Email, Password) VALUES (?, ?, ?, ?);";
         $stmt = $conn->prepare($sql);
+        $stmt->bind_param("ssss", $fname, $lname, $email, $p_hash);
         $stmt->execute();
         $result = $stmt->get_result();
         $_SESSION['success'] = "Account creation successful.";
