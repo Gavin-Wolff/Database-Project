@@ -591,12 +591,6 @@ $suggestions = $conn->query(
     </div>
 
 </main>
-    
-<footer class="bg-dark text-white mt-10" style="margin-top: auto;">
-    <div class="container text-center">
-        <p class="mb-1">Smartbase Store Finder</p>
-    </div>
-</footer>
-    
+
 </body>
 </html>
