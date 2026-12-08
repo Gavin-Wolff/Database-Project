@@ -7,8 +7,9 @@
         $password = $_POST['password'];
 
         try {
-            $sql = "SELECT Password, FName, UID FROM users WHERE Email='$email'";
+            $sql = "SELECT Password, FName, UID FROM users WHERE Email=?";
             $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $email);
             $stmt->execute();
             $result = $stmt->get_result();
             $row = $result->fetch_row();
