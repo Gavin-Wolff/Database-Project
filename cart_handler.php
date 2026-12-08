@@ -15,6 +15,14 @@
             $stmt->execute();
             header("Location: cart.php");
             exit;
+        } else if ($_POST['option'] == 'enable') {
+            $_SESSION['cost_savings'] = true;
+            header("Location: cart.php");
+            exit;
+        } else if ($_POST['option'] == 'disable') {
+            $_SESSION['cost_savings'] = false;
+            header("Location: cart.php");
+            exit;
         }
     } catch (Throwable $e) {
         $_SESSION['error'] = "There was an issue with your request. Please try again.";
