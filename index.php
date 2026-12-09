@@ -29,10 +29,16 @@ session_start();
 
             <nav class="d-flex gap-5">
 
-                <?php if(isset($_SESSION["name"])){
+                <?php if(isset($_SESSION["name"]) && ($_SESSION['uid'] != 1)){
                     echo "<p>Hi, " . $_SESSION["name"] . "!";
                     echo "<p></p>";
                     echo "<p></p>";
+                }?>
+
+                <?php if (isset($_SESSION['uid']) && ($_SESSION['uid'] == 1)){
+                    echo '<a href="console.php" class="text-white text-decoration-none">
+                        Admin Page
+                    </a>';
                 }?>
 
                 <a href="search.php" class="text-white text-decoration-none">
