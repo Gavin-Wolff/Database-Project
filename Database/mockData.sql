@@ -151,3 +151,9 @@ VALUES
 
 -- Conditioner
 (11, 23, 11.65, 'In Stock', 3.4);
+
+-- Hard code an admin account with UID 1 (credentials: (admin@smartbase, adminaccount)
+INSERT INTO `users` 
+(`UID`, `FName`, `LName`, `Email`, `Password`, `CreateTime`) 
+VALUES
+(1, 'admin', 'admin', 'admin@smartbase', '$argon2id$v=19$m=65536,t=4,p=1$SDY2YnhxQ0lKVXg2L3JhYQ$J5f9Wrx9mRyeJFZp0cssMxjJ55ccrbLAs7ChhWJqiUU', '2026-12-09 14:04:25');
