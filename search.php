@@ -230,6 +230,7 @@ function fetchSearchProducts(mysqli $conn, string $sql, string $types, array $pa
                 'name' => $row['ItemName'],
                 'description' => $row['Description'],
                 'prices' => [],
+                'cheapest_price' => $row['CheapestPrice'],
                 'offers' => [],
                 'storeID' => $row['StoreID'],
                 'itemID' => $id
