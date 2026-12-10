@@ -15,18 +15,18 @@ VALUES
 INSERT INTO store
 (StoreID, LocationID, Name, Type, PriceRating, HoursOfOperation, CustomerReviews, BannerURL)
 VALUES
-(1, 1, 'Moscow Market', 'Grocery', 2, '8 AM - 9 PM', 4.20, 'Assets/MoscowMarket.jpg'),
-(2, 1, 'Moscow Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.50, 'Assets/MoscowFresh.jpg'),
-(3, 2, 'Pullman Market', 'Grocery', 2, '8 AM - 9 PM', 4.10, 'Assets/PullmanMarket.jpg'),
-(4, 2, 'Pullman Foods', 'Grocery', 3, '7 AM - 10 PM', 4.30, 'Assets/PullmanFoods.jpg'),
-(5, 3, 'Lewiston Market', 'Grocery', 2, '8 AM - 9 PM', 4.00, 'Assets/LewistonMarket.jpg'),
-(6, 3, 'Lewiston Fresh', 'Grocery', 1, '7 AM - 10 PM', 4.40, 'Assets/LewistonFresh.jpg'),
-(7, 1, 'Moscow Walmart', 'Department', 1, '6 AM - 11 PM', 4.0, 'Assets/Walmart.jpg'),
+(1, 1, "Moscow Farmer's Market", "Farmer's Market", 2, '8 AM - 1 PM Saturdays', 4.20, 'Assets/MoscowFarmersMarket.png'),
+(2, 1, 'Moscow Food Co-op', 'Grocery', 2, '6:30 AM - 9 PM Daily', 4.50, 'Assets/MoscowCoop.png'),
+(3, 2, 'Pullman Market', 'Grocery', 2, '8 AM - 9 PM Daily', 4.10, 'Assets/PullmanMarket.png'),
+(4, 2, 'Pullman Grocery Outlet', 'Grocery', 3, '8 AM - 9 PM Daily', 4.30, 'Assets/PullmanGroceryOutlet.png'),
+(5, 3, 'Lewiston Albertsons', 'Grocery', 2, '5 AM - 12 PM Daily', 4.00, 'Assets/LewistonAlbertsons.png'),
+(6, 3, 'Lewiston A & B Foods', 'Grocery', 1, '7 AM - 10 PM Daily', 4.40, 'Assets/LewistonAB.png'),
+(7, 1, 'Moscow Walmart', 'Department', 1, '6 AM - 11 PM Daily', 4.0, 'Assets/Walmart.jpg'),
 (8, 1, 'Moscow WinCo Foods', 'Grocery', 1, 'Open 24 Hours', 4.5, 'Assets/WinCo.jpg'),
-(9, 1, 'Moscow SafeWay', 'Grocery', 3, '6 AM - 12 AM', 4.2, 'Assets/Safeway.jpg'),
-(10, 1, 'Moscow Target', 'Department', 2, '7 AM - 10 PM', 4.0, 'Assets/Target.jpg'),
-(11, 2, 'Pullman Walmart', 'Department', 1, '6 AM - 11 PM', 4.0, 'Assets/Walmart.jpg'),
-(12, 1, 'Home Depot', 'Hardware', 3, '6 AM - 9 PM', 3.8, 'Assets/HomeDepot.jpg');
+(9, 1, 'Moscow SafeWay', 'Grocery', 3, '6 AM - 12 AM Daily', 4.2, 'Assets/Safeway.jpg'),
+(10, 1, 'Moscow Target', 'Department', 2, '7 AM - 10 PM Daily', 4.0, 'Assets/Target.jpg'),
+(11, 2, 'Pullman Walmart', 'Department', 1, '6 AM - 11 PM Daily', 4.0, 'Assets/Walmart.jpg'),
+(12, 1, 'Moscow Home Depot', 'Hardware', 3, '6 AM - 9 PM Daily', 3.8, 'Assets/HomeDepot.jpg');
 
 -- 3. CATEGORIES
 
