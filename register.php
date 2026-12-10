@@ -36,7 +36,7 @@
         <main>
             <div class="container p-5 my-5 rounded border border-1 border-secondary" style="max-width: 700px; border-color: rgb(25, 135, 84); background-color: rgb(250, 250, 250);">
                 <div class="row">
-                    <div class="col-sm-6">
+                    <div class="col-sm-12">
                         <h3 class="text-success">Create an Account</h3><br>
                         <?php if (isset($_SESSION['error'])){
                             echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
