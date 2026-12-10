@@ -3,14 +3,16 @@
     require_once 'session.php';
     $name = $_SESSION["name"];
     $email = $_SESSION["email"];
+    $uid = $_SESSION["uid"];
     try {
-        $sql = "SELECT LName, Password FROM users WHERE Email='$email'";
+        $sql = "SELECT LName, Password, CreateTime FROM users WHERE Email='$email'";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
         $result = $stmt->get_result();
         $row = $result->fetch_row();
         $lname = $row[0];
         $hash = $row[1];
+        $time = $row[2];
     } catch (Throwable $e){
         print_r($e);
         header("Location: index.php");
@@ -36,7 +38,6 @@
 
             </nav>
             <nav class="d-flex gap-5">
-                <a href="login.php" class="text-white text-decoration-none">Login</a>
                 <a href="index.php" class="text-white text-decoration-none">Home</a>
             </nav>
         </div>
@@ -50,6 +51,16 @@
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
                         <h3 class="text-center mb-4">Update your Information</h3>
+                        <?php if (isset($_SESSION['success'])){
+                            echo "<p class='text-success'>" . $_SESSION['success'] . "</p>";
+                            unset($_SESSION['success']);
+                        } 
+                        ?>
+                        <?php if (isset($_SESSION['error'])){
+                            echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
+                            unset($_SESSION['error']);
+                        } 
+                        ?>
                         
                         <form action="admin_handler.php" method="post">
                             
@@ -82,11 +93,32 @@
                         </form>
                     </div>
                 </div>
-
+                <div style="justify-content: center;">
+                    <?php 
+                        // i did this because i think it looks kind of cool but you can remove it if you dont like it
+                        echo "<br>";
+                        if($uid < 10) {
+                            echo "User ID (UID): 000" . $uid . "<br>";
+                        } else if ($uid < 100) {
+                            echo "User ID (UID): 00" . $uid . "<br>";
+                        } else if ($uid < 1000) {
+                            echo "User ID (UID): 0" . $uid . "<br>";
+                        } else {
+                            echo "User ID (UID): " . $uid . "<br>";
+                        }
+                        echo "Account Creation Time: " . date("F j, y", strtotime($time));
+                    ?>
+                </div>
             </div>
         </div>
     </main>
 
+    <footer class="bg-dark text-white mt-10">
+
+        <div class="container text-center">
+            <p class="mb-1">Smartbase Store Finder</p>
+        </div>
+    
+    </footer>
 </body>
 </html>
-

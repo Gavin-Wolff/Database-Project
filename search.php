@@ -1,5 +1,6 @@
 <?php
 require_once 'db.php';
+session_start();
 
 // Get the search keyword
 $keyword = $_GET['keyword'] ?? '';
@@ -41,7 +42,7 @@ $stockStatuses = $conn->query(
 );
 
 // Get all stores
-$storeResult = $conn->query("SELECT StoreID, Name FROM store ORDER BY Name");
+$storeResult = $conn->query("SELECT StoreID, Name, BannerURL FROM store ORDER BY Name");
 
 $stores = [];
 
@@ -221,7 +222,9 @@ while ($row = $result->fetch_assoc()) {
         $products[$id] = [
             'name' => $row['ItemName'],
             'description' => $row['Description'],
-            'prices' => []
+            'prices' => [],
+            'storeID' => $row['StoreID'],
+            'itemID' => $id
         ];
     }
 
@@ -264,17 +267,50 @@ $suggestions = $conn->query(
             <h1 class="text-white">Smartbase Store Finder</h1>
 
             <nav class="d-flex gap-5">
-                <a href="index.php" class="text-white text-decoration-none">
-                    Home
-                </a>
+                <?php if(isset($_SESSION['uid'])) {
+    
+                    echo "<p>Hi, " . $_SESSION["name"] . "!";
+                    echo "<p></p>";
+                    echo "<p></p>";
 
-                <a href="login.php" class="text-white text-decoration-none">
-                    Log In
-                </a>
+                    echo 
+                        "<a href='cart.php' class='text-white text-decoration-none'>
+                            Shopping Cart
+                        </a>";
 
-                <a href="register.php" class="text-white text-decoration-none">
-                    Register
-                </a>
+                    echo
+                        "<a href='index.php' class='text-white text-decoration-none'>
+                            Home 
+                        </a>";
+
+                    echo
+                        "<a href='admin.php' class='text-white text-decoration-none'>
+                            Account Management
+                        </a>";
+
+                    echo
+                        "<a href='logout.php' class='text-white text-decoration-none'>
+                            Log Out
+                        </a>";
+
+                    } else {
+
+                    echo
+                        "<a href='index.php' class='text-white text-decoration-none'>
+                            Home 
+                        </a>";
+
+                    echo 
+                        "<a href='login.php' class='text-white text-decoration-none'>
+                            Log In
+                        </a>";
+
+                    echo
+                        "<a href='register.php' class='text-white text-decoration-none'>
+                            Register
+                        </a>";
+                    }
+                ?>
             </nav>
         </div>
     </header>
@@ -467,6 +503,24 @@ $suggestions = $conn->query(
 
     </form>
 
+    <?php
+    $activeStores = array_filter($stores, fn($s) => in_array($s['StoreID'], $selectedStores));
+    ?>
+    <?php if (!empty($activeStores)): ?>
+        <div class="row g-3 mb-4">
+            <?php foreach ($activeStores as $activeStore): ?>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body text-center">
+                            <?= renderStoreBanner($activeStore['BannerURL'] ?? null, $activeStore['Name'] ?? 'Store') ?>
+                            <h5 class="card-title mb-0"><?= htmlspecialchars($activeStore['Name']) ?></h5>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
     <h2 class="mb-4">
         <?= $keyword ? "Search Results" : "All Products" ?>
     </h2>
@@ -525,7 +579,16 @@ $suggestions = $conn->query(
                             <?php endif; ?>
 
                         </div>
-
+                        
+                        <div style="display: flex; justify-content: right; place-items: right; margin: 5px;">
+                            <form method="POST" action="cart_handler.php">
+                                <input type="hidden" id="option" name="option" value="add">
+                                <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["storeID"]?>">
+                                <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["itemID"]?>">
+                                <button type="Submit" class="btn btn-primary" onclick>Add</button>
+                            </form>
+                        </div>
+                        
                     </div>
 
                 </div>

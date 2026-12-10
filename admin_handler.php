@@ -74,7 +74,8 @@
         }
 
     } catch (Throwable $e){
-        print_r($e);
+        $_SESSION['error'] = "There was an issue updating your information. Please try again.";
+        header("Location: admin.php");
         exit;
     }
 
@@ -107,13 +108,13 @@
             $stmt->close();
         }
     } catch (Throwable $e){
-        print_r($e);
-        echo "<h3>F: " . $f . ", fname: " . $fname . ".</h3>";
-        echo "<h3>L: " . $l . ", lname: " . $lname . ".</h3>";
-        echo "<h3>M: " . $m . ", mail: " . $mail . ".</h3>";
-        echo "<h3>P: " . $p . ", pass: " . $pass . ".</h3>";
+        $_SESSION['error'] = "There was an issue updating your information. Please try again.";
+        header("Location: admin.php");
         exit;
     }
 
+    $_SESSION['success'] = "Successfully updated your account information.";
     header("Location: admin.php");
+    exit;
 ?>
+

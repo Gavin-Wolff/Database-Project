@@ -1,5 +1,6 @@
 <?php
-require_once 'db.php';
+    require_once 'db.php';
+    session_start();
 ?>
 
 <!DOCTYPE html>
@@ -35,6 +36,16 @@ require_once 'db.php';
                 <div class="row">
                     <div class="col-sm-6">
                         <h3 class="text-success">Login to your Account</h3><br>
+                        <?php if (isset($_SESSION['success'])){
+                            echo "<p class='text-success'>" . $_SESSION['success'] . "</p>";
+                            unset($_SESSION['success']);
+                        } 
+                        ?>
+                        <?php if (isset($_SESSION['error'])){
+                            echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
+                            unset($_SESSION['error']);
+                        } 
+                        ?>
                     </div>
                     <div class="col-sm-6">
                     </div>

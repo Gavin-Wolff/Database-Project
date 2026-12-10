@@ -7,8 +7,9 @@
         $password = $_POST['password'];
 
         try {
-            $sql = "SELECT Password, FName, UID FROM users WHERE Email='$email'";
+            $sql = "SELECT Password, FName, UID FROM users WHERE Email=?";
             $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $email);
             $stmt->execute();
             $result = $stmt->get_result();
             $row = $result->fetch_row();
@@ -19,8 +20,11 @@
                 $_SESSION["email"] = $email;
                 $_SESSION["name"] = $name;
                 $_SESSION["uid"] = $uid;
+                $_SESSION["success"] = "Login successful.";
                 header("Location: index.php");
+                exit;
             } else {
+                $_SESSION['error'] = "Incorrect username or password. Please try again.";
                 header("Location: login.php");
                 exit;
             }

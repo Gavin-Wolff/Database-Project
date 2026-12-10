@@ -2,7 +2,7 @@
 require_once 'db.php';
 
 // Retrieve all stores from the database
-$sql = "SELECT Name, HoursOfOperation FROM store ORDER BY Name";
+$sql = "SELECT Name, HoursOfOperation, BannerURL FROM store ORDER BY Name";
 $result = $conn->query($sql);
 session_start();
 ?>
@@ -29,10 +29,16 @@ session_start();
 
             <nav class="d-flex gap-5">
 
-                <?php if(isset($_SESSION["name"])){
+                <?php if(isset($_SESSION["name"]) && ($_SESSION['uid'] != 1)){
                     echo "<p>Hi, " . $_SESSION["name"] . "!";
                     echo "<p></p>";
                     echo "<p></p>";
+                }?>
+
+                <?php if (isset($_SESSION['uid']) && ($_SESSION['uid'] == 1)){
+                    echo '<a href="console.php" class="text-white text-decoration-none">
+                        Admin Page
+                    </a>';
                 }?>
 
                 <a href="search.php" class="text-white text-decoration-none">
@@ -68,6 +74,16 @@ session_start();
     </header>
 
     <main class="container py-2 flex-grow-1">
+        <?php if (isset($_SESSION['success'])){
+            echo "<p class='text-success'>" . $_SESSION['success'] . "</p>";
+            unset($_SESSION['success']);
+        } 
+        ?>
+        <?php if (isset($_SESSION['error'])){
+            echo "<p class='text-danger'>" . $_SESSION['error'] . "</p>";
+            unset($_SESSION['error']);
+        }
+        ?>
         <br>
         <h2>Select a Store</h2>
         <br>
@@ -81,9 +97,7 @@ session_start();
                     <a href="search.php?store=<?php echo urlencode($store['Name']); ?>"
                        class="storeCard">
 
-                        <div class="store-image">
-                            Store Image
-                        </div>
+                        <?= renderStoreBanner($store['BannerURL'] ?? null, $store['Name'] ?? 'Store') ?>
 
                         <h3><?php echo htmlspecialchars($store['Name']); ?></h3>
 
@@ -98,6 +112,8 @@ session_start();
                 <p>No stores found.</p>
 
             <?php } ?>
+
+        </div>
 
     </main>
 
