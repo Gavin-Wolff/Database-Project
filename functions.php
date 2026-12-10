@@ -95,7 +95,7 @@
             return "<img src='Assets/items/tShirt.png' class='img-fluid mb-2 item-image'>";
         } else if(str_contains($item, "Long-Sleeve Shirt")){
             return "<img src='Assets/items/longSleeveShirt.png' class='img-fluid mb-2 item-image'>";
-        } else if(str_contains($item, "Jeans")){
+        } else if(str_contains($item, "Jeans") || str_contains($item, "Pants")){
             return "<img src='Assets/items/jeans.png' class='img-fluid mb-2 item-image'>";
         } else if(str_contains($item, "Sweatpants")){
             return "<img src='Assets/items/sweatpants.png' class='img-fluid mb-2 item-image'>";
@@ -113,8 +113,8 @@
             return "<img src='Assets/items/socks.png' class='img-fluid mb-2 item-image'>";
         } else if(str_contains($item, "Necklace") || str_contains($item, "Bracelet") || str_contains($item, "Cufflinks")){
             return "<img src='Assets/items/Necklace.png' class='img-fluid mb-2 item-image'>";
-        } else if(str_contains($item, "Cap")){
-            return "<img src='Assets/items/default.png' class='img-fluid mb-2 item-image'>";
+        } else if(str_contains($item, "Cap") && !(str_contains($item, "Caplets"))){
+            return "<img src='Assets/items/cap.png' class='img-fluid mb-2 item-image'>";
         } else if(str_contains($item, "Bandana") || str_contains($item, "Hairband")){
             return "<img src='Assets/items/default.png' class='img-fluid mb-2 item-image'>";
         } else if(str_contains($item, "TV")){
