@@ -268,6 +268,10 @@ $suggestions = $conn->query(
 
             <nav class="d-flex gap-5">
                 <?php if(isset($_SESSION['uid'])) {
+    
+                    echo "<p>Hi, " . $_SESSION["name"] . "!";
+                    echo "<p></p>";
+                    echo "<p></p>";
 
                     echo 
                         "<a href='cart.php' class='text-white text-decoration-none'>
