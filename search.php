@@ -222,7 +222,9 @@ while ($row = $result->fetch_assoc()) {
         $products[$id] = [
             'name' => $row['ItemName'],
             'description' => $row['Description'],
-            'prices' => []
+            'prices' => [],
+            'storeID' => $row['StoreID'],
+            'itemID' => $id
         ];
     }
 
@@ -575,7 +577,16 @@ $suggestions = $conn->query(
                             <?php endif; ?>
 
                         </div>
-
+                        
+                        <div style="display: flex; justify-content: right; place-items: right; margin: 5px;">
+                            <form method="POST" action="cart_handler.php">
+                                <input type="hidden" id="option" name="option" value="add">
+                                <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["storeID"]?>">
+                                <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["itemID"]?>">
+                                <button type="Submit" class="btn btn-primary" onclick>Add</button>
+                            </form>
+                        </div>
+                        
                     </div>
 
                 </div>
