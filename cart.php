@@ -122,10 +122,16 @@
 
                 <?php foreach ($results as $store) { ?>
 
-                    <a class="storeCard">
+                    <a class="itemCard">
 
                         <div class="product-image">
                             Item Image
+                            <?php try {
+                                //echo showItem($store['ItemName']);
+                                } catch (Throwable $e){
+                                    //echo $e;
+                                }
+                            ?>
                         </div>
                         <br>
                         <h3 style="color: black;"><?php echo htmlspecialchars($store['ItemName']); ?></h3>
