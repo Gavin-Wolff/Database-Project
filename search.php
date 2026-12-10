@@ -435,8 +435,6 @@ $suggestions = $conn->query(
 
                 <h5>Filter by Store</h5>
 
-                <!-- Keep your existing store checkboxes here -->
-
                 <?php foreach ($stores as $store): ?>
 
                     <label class="me-3">
