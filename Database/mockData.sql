@@ -1040,7 +1040,7 @@ VALUES
 -- HOME DEPOT (STORE 12)
 
 
-(12, 1072, 109.99, 'In Stock', 4.4);
+(12, 1072, 109.99, 'In Stock', 4.4),
 
 -- Gardening equipment
 (12, 1078, 249.00, 'In Stock', 4.3),
