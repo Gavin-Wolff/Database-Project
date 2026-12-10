@@ -591,11 +591,12 @@ $suggestions = $conn->query(
 
                 <div class="col-12 col-sm-6 col-lg-3">
 
-                    <div class="card h-100 shadow-sm">
+                    <div class="card h-100 shadow-sm itemCard">
 
                         <!-- Picture placeholder -->
                         <div class="product-image">
                             Product Image
+                            <?php //echo showItem($product['name']);?>
                         </div>
 
                         <div class="card-body">
