@@ -911,7 +911,6 @@ VALUES
 (10, 1097, 19.99, 'In Stock', 4.5),
 (10, 1098, 23.99, 'In Stock', 4.4),
 (10, 1101, 16.99, 'In Stock', 4.4),
-(10, 1103, 64.99, 'Limited', 4.5),
 
 -- Entertainment
 (10, 1094, 14.99, 'In Stock', 4.3),
@@ -1041,7 +1040,7 @@ VALUES
 -- HOME DEPOT (STORE 12)
 
 
-(12, 1072, 109.99, 'In Stock', 4.4);
+(12, 1072, 109.99, 'In Stock', 4.4),
 
 -- Gardening equipment
 (12, 1078, 249.00, 'In Stock', 4.3),
