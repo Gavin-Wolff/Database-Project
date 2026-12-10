@@ -10,6 +10,17 @@ $selectedCounty = $_GET['county'] ?? '';
 $selectedPriceRating = $_GET['priceRating'] ?? '';
 $selectedStockStatus = $_GET['stockStatus'] ?? '';
 
+$relatedCategory = null;
+$normalizedKeyword = strtolower(trim($keyword));
+foreach (require 'grocery_categories.php' as $category => $terms) {
+    foreach ($terms as $term) {
+        if (preg_match('/(?<![a-z])' . preg_quote($term, '/') . 's?(?![a-z])/i', $normalizedKeyword)) {
+            $relatedCategory = $category;
+            break 2;
+        }
+    }
+}
+
 // Get available cities
 $cities = $conn->query(
     "SELECT DISTINCT City FROM location ORDER BY City"
@@ -74,7 +85,7 @@ if (isset($_GET['store']) && empty($selectedStores)) {
 }
 
 // Search for products
-$sql = "WITH RECURSIVE category_tree AS (
+$matchingCte = "WITH RECURSIVE category_tree AS (
             -- Find categories matching the search
             SELECT ItemID
             FROM item
@@ -107,8 +118,8 @@ $sql = "WITH RECURSIVE category_tree AS (
                 ON i.ItemID = c.ItemID
             WHERE i.ItemType = 'Product'
 
-        )
-        SELECT
+        )";
+$sql = "SELECT
             item.ItemID,
             item.ItemName,
             item.Description,
@@ -122,10 +133,10 @@ $sql = "WITH RECURSIVE category_tree AS (
             storeitem.StockStatus,
             cheapest.CheapestPrice
 
-        FROM matching_products
+        FROM %s source
 
         JOIN item
-            ON matching_products.ItemID = item.ItemID
+            ON source.ItemID = item.ItemID
 
         LEFT JOIN storeitem
             ON item.ItemID = storeitem.ItemID
@@ -205,48 +216,67 @@ if ($selectedStockStatus != '') {
     $types .= "s";
 }
 
-$sql .= " ORDER BY item.ItemName";
+function fetchSearchProducts(mysqli $conn, string $sql, string $types, array $params, array $selectedStores): array {
+    $stmt = $conn->prepare($sql . " ORDER BY item.ItemName");
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $products = [];
 
-// Prepare the SQL statement
-$stmt = $conn->prepare($sql);
-
-// Bind all parameters
-$bindParams = [$types];
-
-foreach ($params as $key => $value) {
-    $bindParams[] = &$params[$key];
+    while ($row = $result->fetch_assoc()) {
+        $id = $row['ItemID'];
+        if (!isset($products[$id])) {
+            $products[$id] = [
+                'name' => $row['ItemName'],
+                'description' => $row['Description'],
+                'prices' => [],
+                'offers' => [],
+                'storeID' => $row['StoreID'],
+                'itemID' => $id
+            ];
+        }
+        if ($row['StoreID'] !== null) {
+            $products[$id]['offers'][] = [
+                'store' => $row['Name'],
+                'price' => $row['Price'],
+                'stockStatus' => $row['StockStatus'] ?? 'Unknown'
+            ];
+        }
+        if ($row['Price'] !== null && !empty($selectedStores)) {
+            $products[$id]['prices'][] = [
+                'store' => $row['Name'],
+                'price' => $row['Price']
+            ];
+        }
+    }
+    $stmt->close();
+    return $products;
 }
 
-call_user_func_array([$stmt, 'bind_param'], $bindParams);
-
-// Execute the query
-$stmt->execute();
-$result = $stmt->get_result();
-
-// Group prices under each product
-$products = [];
-
-while ($row = $result->fetch_assoc()) {
-    $id = $row['ItemID'];
-
-    if (!isset($products[$id])) {
-        $products[$id] = [
-            'name' => $row['ItemName'],
-            'description' => $row['Description'],
-            'prices' => [],
-            'cheapest_price' => $row['CheapestPrice'],
-            'storeID' => $row['StoreID'],
-            'itemID' => $id
-        ];
-    }
-
-    // Only add prices when a store is selected
-    if ($row['Price'] !== null && !empty($selectedStores)) {
-        $products[$id]['prices'][] = [
-            'store' => $row['Name'],
-            'price' => $row['Price']
-        ];
-    }
+$products = fetchSearchProducts($conn, $matchingCte . ' ' . sprintf($sql, 'matching_products'), $types, $params, $selectedStores);
+$relatedProducts = [];
+if ($normalizedKeyword !== '') {
+    $relatedCte = ",
+        related_tree AS (
+            SELECT parent.ItemID
+            FROM item matched
+            JOIN item parent ON parent.ItemID = matched.ParentItemID
+            WHERE matched.ItemName LIKE ? AND parent.ItemType = 'Category'
+            UNION
+            SELECT ItemID FROM item
+            WHERE ItemType = 'Category' AND ItemName = ?
+              AND NOT EXISTS (SELECT 1 FROM item WHERE ItemName LIKE ?)
+            UNION
+            SELECT child.ItemID FROM item child
+            JOIN related_tree parent ON child.ParentItemID = parent.ItemID
+        )
+    ";
+    $relatedSql = $matchingCte . $relatedCte . sprintf($sql, 'related_tree');
+    $relatedSql .= " AND item.ItemType = 'Product'
+                     AND item.ItemID NOT IN (SELECT ItemID FROM matching_products)";
+    $relatedParams = array_merge(array_slice($params, 0, 2), [$search, $relatedCategory ?? '', $search], array_slice($params, 2));
+    $relatedTypes = substr($types, 0, 2) . 'sss' . substr($types, 2);
+    $relatedProducts = fetchSearchProducts($conn, $relatedSql, $relatedTypes, $relatedParams, $selectedStores);
 }
 
 // Get product names for autocomplete
@@ -331,6 +361,13 @@ $suggestions = $conn->query(
 
     <!-- Search bar -->
     <form method="GET" action="search.php" class="mb-4">
+
+        <?php foreach (['city' => $selectedCity, 'state' => $selectedState, 'county' => $selectedCounty, 'priceRating' => $selectedPriceRating, 'stockStatus' => $selectedStockStatus] as $filterName => $filterValue): ?>
+            <input type="hidden" name="<?= $filterName ?>" value="<?= htmlspecialchars($filterValue) ?>">
+        <?php endforeach; ?>
+        <?php foreach ($selectedStores as $storeID): ?>
+            <input type="hidden" name="stores[]" value="<?= $storeID ?>">
+        <?php endforeach; ?>
 
         <div class="input-group input-group-lg">
 
@@ -533,16 +570,23 @@ $suggestions = $conn->query(
         </div>
     <?php endif; ?>
 
-    <h2 class="mb-4">
-        <?= $keyword ? "Search Results" : "All Products" ?>
-    </h2>
+    <?php
+    $resultSections = [
+        [$keyword ? 'Search Results' : 'All Products', $products, false]
+    ];
+    if (!empty($relatedProducts)) {
+        $resultSections[] = ['Related Products', $relatedProducts, true];
+    }
+    ?>
+    <?php foreach ($resultSections as [$heading, $sectionProducts, $isRelated]): ?>
+    <h2 class="mb-4"><?= htmlspecialchars($heading) ?></h2>
 
     <!-- Product cards -->
     <div class="row g-4">
 
-        <?php if (!empty($products)): ?>
+        <?php if (!empty($sectionProducts)): ?>
 
-            <?php foreach ($products as $product): ?>
+            <?php foreach ($sectionProducts as $product): ?>
 
                 <div class="col-12 col-sm-6 col-lg-3">
 
@@ -564,6 +608,20 @@ $suggestions = $conn->query(
                             </p>
 
                             <!-- Show prices from selected stores -->
+                            <?php if ($isRelated): ?>
+                                <?php if (empty($product['offers'])): ?>
+                                    <p>Availability unknown</p>
+                                <?php endif; ?>
+                                <?php foreach ($product['offers'] as $offer): ?>
+                                    <p>
+                                        <?= htmlspecialchars($offer['store']) ?>:
+                                        <?php if ($offer['price'] !== null): ?>
+                                            $<?= number_format($offer['price'], 2) ?>,
+                                        <?php endif; ?>
+                                        <?= htmlspecialchars($offer['stockStatus']) ?>
+                                    </p>
+                                <?php endforeach; ?>
+                            <?php else: ?>
                             <?php foreach ($product['prices'] as $price): ?>
 
                                 <p>
@@ -583,6 +641,7 @@ $suggestions = $conn->query(
                                     Cheapest: $<?= number_format($product['cheapest_price'], 2) ?>
                                 </div>
 
+                            <?php endif; ?>
                             <?php endif; ?>
 
                         </div>
@@ -609,6 +668,7 @@ $suggestions = $conn->query(
         <?php endif; ?>
 
     </div>
+    <?php endforeach; ?>
 
 </main>
 

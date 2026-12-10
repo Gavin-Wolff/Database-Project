@@ -50,3 +50,21 @@ body {
     border-radius: 4px;
     display: block;
 }
+
+/* for the cards on the shopping cart page */
+.itemCard {
+    border: 1px solid black;
+    border-radius: 5px;
+    padding: 10px;
+    text-align: center;
+    text-decoration: none;
+    color: black;
+    max-width: 300px;
+    background-color: #e8edf2;
+}
+
+.item-image {
+    max-height: 180px;
+    background-color: #ffffff;
+    object-fit: cover;
+}

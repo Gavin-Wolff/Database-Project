@@ -53,4 +53,16 @@
         return $vals;
     }
 
+    function showItem(string $item): string {
+        $picturename = "Assets/items/" . $item . ".jpg";
+        $picturename2 = "Assets/items" . $item . ".png";
+        if(is_file($picturename)){
+            return "<img src=" . $picturename . ">";
+        } else if(is_file($picturename2)){
+            return "<img src=" . $picturename2 . ">";
+        } else {
+            return "<img src='Assets/items/default.png' class='img-fluid mb-2 item-image'>";
+        }
+    }
+
 ?>
