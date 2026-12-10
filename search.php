@@ -119,7 +119,8 @@ $sql = "WITH RECURSIVE category_tree AS (
             location.State,
             location.County,
             storeitem.Price,
-            storeitem.StockStatus
+            storeitem.StockStatus,
+            cheapest.CheapestPrice
 
         FROM matching_products
 
@@ -128,6 +129,16 @@ $sql = "WITH RECURSIVE category_tree AS (
 
         LEFT JOIN storeitem
             ON item.ItemID = storeitem.ItemID
+
+        -- for finding the version of an item and what store it comes from
+        LEFT JOIN (
+            SELECT
+                ItemID,
+                MIN(Price) AS CheapestPrice
+            FROM storeitem
+            GROUP BY ItemID
+        ) cheapest
+            ON item.ItemID = cheapest.ItemID
 
         LEFT JOIN store
             ON storeitem.StoreID = store.StoreID
@@ -223,6 +234,7 @@ while ($row = $result->fetch_assoc()) {
             'name' => $row['ItemName'],
             'description' => $row['Description'],
             'prices' => [],
+            'cheapest_price' => $row['CheapestPrice'],
             'storeID' => $row['StoreID'],
             'itemID' => $id
         ];
@@ -565,15 +577,10 @@ $suggestions = $conn->query(
                             <?php endforeach; ?>
 
                             <!-- Highlight the lowest price -->
-                            <?php if (!empty($product['prices'])): ?>
-
-                                <?php
-                                $prices = array_column($product['prices'], 'price');
-                                $cheapest = min($prices);
-                                ?>
+                            <?php if ($product['cheapest_price'] !== null): ?>
 
                                 <div class="alert alert-success p-2">
-                                    Cheapest: $<?= number_format($cheapest, 2) ?>
+                                    Cheapest: $<?= number_format($product['cheapest_price'], 2) ?>
                                 </div>
 
                             <?php endif; ?>
