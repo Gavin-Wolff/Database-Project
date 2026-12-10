@@ -1,5 +1,6 @@
 <?php
 require_once 'db.php';
+require_once 'functions.php';
 session_start();
 
 // Get the search keyword
@@ -280,6 +281,74 @@ if ($normalizedKeyword !== '') {
     $relatedProducts = fetchSearchProducts($conn, $relatedSql, $relatedTypes, $relatedParams, $selectedStores);
 }
 
+$mealRecommendation = null;
+$mealSearchRequested = isset($_GET['findMeal']) && $_GET['findMeal'] === '1';
+if ($mealSearchRequested) {
+    $mealSql = "WITH RECURSIVE meal_categories AS (
+            SELECT ItemID, ItemName AS MealType
+            FROM item
+            WHERE ItemType = 'Category'
+              AND ItemName IN ('Meat', 'Bread', 'Drinks')
+
+            UNION ALL
+
+            SELECT child.ItemID, parent.MealType
+            FROM item child
+            JOIN meal_categories parent ON child.ParentItemID = parent.ItemID
+            WHERE child.ItemType = 'Category'
+        )
+        SELECT store.StoreID, store.Name AS StoreName, store.BannerURL,
+               location.City, location.State, meal_categories.MealType,
+               item.ItemID, item.ItemName, storeitem.Price
+        FROM meal_categories
+        JOIN item ON item.ParentItemID = meal_categories.ItemID
+                 AND item.ItemType = 'Product'
+        JOIN storeitem ON storeitem.ItemID = item.ItemID
+                      AND storeitem.StockStatus = 'In Stock'
+        JOIN store ON store.StoreID = storeitem.StoreID
+        JOIN location ON location.LocationID = store.LocationID
+        ORDER BY store.StoreID, meal_categories.MealType, item.ItemName";
+    $mealStmt = $conn->prepare($mealSql);
+    $mealStmt->execute();
+    $mealResult = $mealStmt->get_result();
+    $mealStores = [];
+
+    while ($row = $mealResult->fetch_assoc()) {
+        $storeID = (int)$row['StoreID'];
+        if (!isset($mealStores[$storeID])) {
+            $mealStores[$storeID] = [
+                'name' => $row['StoreName'],
+                'banner' => $row['BannerURL'],
+                'city' => $row['City'],
+                'state' => $row['State'],
+                'items' => ['Meat' => [], 'Bread' => [], 'Drinks' => []]
+            ];
+        }
+        $mealStores[$storeID]['items'][$row['MealType']][] = [
+            'name' => $row['ItemName'],
+            'price' => $row['Price']
+        ];
+    }
+    $mealStmt->close();
+
+    $eligibleMealStores = array_filter($mealStores, function ($store) {
+        foreach (['Meat', 'Bread', 'Drinks'] as $mealType) {
+            if (empty($store['items'][$mealType])) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    if (!empty($eligibleMealStores)) {
+        $storeID = array_rand($eligibleMealStores);
+        $mealRecommendation = $eligibleMealStores[$storeID];
+        foreach ($mealRecommendation['items'] as $mealType => $items) {
+            $mealRecommendation['items'][$mealType] = $items[array_rand($items)];
+        }
+    }
+}
+
 // Get product names for autocomplete
 $suggestions = $conn->query(
     "SELECT ItemName FROM item
@@ -388,6 +457,53 @@ $suggestions = $conn->query(
         </div>
 
     </form>
+
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4">Find a meal from a random store</h2>
+            <p class="mb-3">We’ll pick an in-stock meat, bread, and drink from the same store, choosing from all stores.</p>
+            <form method="GET" action="search.php" class="mb-0">
+                <input type="hidden" name="findMeal" value="1">
+                <button type="submit" class="btn btn-success">Find me a meal</button>
+            </form>
+        </div>
+    </section>
+
+    <?php if ($mealSearchRequested): ?>
+        <?php if ($mealRecommendation !== null): ?>
+            <section class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center g-3 mb-3">
+                        <div class="col-12 col-md-4">
+                            <?= renderStoreBanner($mealRecommendation['banner'], $mealRecommendation['name']) ?>
+                        </div>
+                        <div class="col">
+                            <h2 class="h4 mb-1">This is your meal from <?= htmlspecialchars($mealRecommendation['name']) ?></h2>
+                            <p class="mb-0"><?= htmlspecialchars($mealRecommendation['city'] . ', ' . $mealRecommendation['state']) ?></p>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <?php foreach ($mealRecommendation['items'] as $mealType => $item): ?>
+                            <div class="col-12 col-md-4">
+                                <div class="border rounded p-3 h-100 text-center">
+                                    <h3 class="h6"><?= htmlspecialchars($mealType === 'Drinks' ? 'Drink' : $mealType) ?></h3>
+                                    <?= showItem($item['name']) ?>
+                                    <p class="mb-1"><?= htmlspecialchars($item['name']) ?></p>
+                                    <?php if ($item['price'] !== null): ?>
+                                        <strong>$<?= number_format((float)$item['price'], 2) ?></strong>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </section>
+        <?php else: ?>
+            <div class="alert alert-info mb-4" role="status">
+                No store was found with an in-stock meat, bread, and drink.
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
 
     <!-- Store filters -->
     <form method="GET" action="search.php">
@@ -595,8 +711,7 @@ $suggestions = $conn->query(
 
                         <!-- Picture placeholder -->
                         <div class="product-image">
-                            Product Image
-                            <?php //echo showItem($product['name']);?>
+                            <?= showItem($product['name']) ?>
                         </div>
 
                         <div class="card-body">
