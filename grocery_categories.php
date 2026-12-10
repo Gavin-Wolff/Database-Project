@@ -8,8 +8,8 @@ return [
     'Bread' => ['bread', 'bagel', 'tortilla', 'roll', 'bun'],
     'Fish' => ['seafood', 'fish', 'salmon', 'tuna', 'shrimp'],
     'Poultry' => ['poultry', 'chicken', 'turkey'],
-    'Beef' => ['beef'],
+    'Beef' => ['beef', 'steak', 'brisket', 'hamburger', 'burger'],
     'Pork' => ['pork', 'bacon', 'ham'],
-    'Cereal' => ['cereal'],
-    'Coffee' => ['coffee'],
+    'Cereal' => ['cereal', 'corn flakes', 'cornflakes', 'granola', 'muesli'],
+    'Coffee' => ['coffee', 'espresso', 'cappuccino', 'latte', 'decaf'],
 ];
