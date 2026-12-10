@@ -39,9 +39,13 @@
         header("Location: login.php");
         exit;
     } catch (Exception $e) {
+        $error = $e->getCode();
+        if($error == 1062) {
+            $_SESSION['error'] = "Email already in use. Please use a different email.";
+        } else {
+            $_SESSION['error'] = "There was an issue with your request. Please try again.";
+        }
         header("Location: register.php");
-        echo "Database error: " . $e->getMessage();
-        $_SESSION['error'] = "There was an issue with your request. Please try again.";
         exit;
     }
 ?>
