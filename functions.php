@@ -1,5 +1,12 @@
 <?php
 
+    // this is the master TAH function that orchestrates 
+    // all of the other TAH functions. it (will) takes in the user's query
+    // and returns a list of items, in order of most to least relevant.
+    function return_ranked_scores($query): array {
+
+    }
+
     // this is a php implementation of the haversine formula. it takes
     // in a latitude and longitude and returns the straight line distance
     // between those two points in miles. uses 3958.76 miles as earth's
@@ -32,6 +39,17 @@
         $distance = $c * $earth_radius;
 
         return $distance;
+    }
+
+    // this one will do the actual scoring
+    function score(array $items): array {
+
+    }
+
+    // this one will sort the items by their score and then return
+    // it to return_ranked_scores
+    function sort_items_by_score(array $items): array {
+
     }
 
 
