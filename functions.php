@@ -1,5 +1,40 @@
 <?php
 
+    // this is a php implementation of the haversine formula. it takes
+    // in a latitude and longitude and returns the straight line distance
+    // between those two points in miles. uses 3958.76 miles as earth's
+    // radius and php deg2rad function to determine radians.
+    function calculate_distance(float $latitude1, float $latitude2, float $longitude1, float $longitude2): float {
+        $earth_radius = 3958.76;
+
+        $phi_1 = deg2rad($latitude1);
+        $phi_2 = deg2rad($latitude2);
+
+        $lambda_1 = deg2rad($longitude1);
+        $lambda_2 = deg2rad($longitude2);
+
+        $delta_phi = $phi_2 - $phi_1;
+        $delta_lambda = $lambda_2 - $lambda_1;
+
+        $sin2phi = (sin($delta_phi / 2)) ** 2;
+        $sin2lambda = (sin($delta_lambda / 2)) ** 2;
+    
+        $cosphi_1 = cos($phi_1);
+        $cosphi_2 = cos($phi_2);
+
+        $a = $sin2phi + ($cosphi_1 * $cosphi_2 * $sin2lambda);
+
+        $sqrt_a = sqrt($a);
+        $sqrt_1a = sqrt(1 - $a);
+
+        $c = 2 * (atan2($sqrt_a, $sqrt_1a));
+
+        $distance = $c * $earth_radius;
+
+        return $distance;
+    }
+
+
     // the point of this function is to take an item and determine what the cheapest price offering for that item is.
     function find_lowest_price($item, mysqli $conn): array {
         $vals = [];
