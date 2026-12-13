@@ -256,6 +256,22 @@ function fetchSearchProducts(mysqli $conn, string $sql, string $types, array $pa
 }
 
 $products = fetchSearchProducts($conn, $matchingCte . ' ' . sprintf($sql, 'matching_products'), $types, $params, $selectedStores);
+
+$altProducts = [];
+try {
+    if(count($products) < 2 && (!empty($selectedStockStatus) || !empty($selectedCity) || !empty($selectedCounty) || !empty($selectedPriceRating) || !empty($selectedState) || !empty($selectedStores))) {
+        $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores);
+        if(count($altProducts) === 0){
+        //echo "There are no results worth returning.";
+        }
+    }
+} catch (Throwable $e){
+    // in case theres some error, just proceed as normal.
+    $altProducts = [];
+}
+
+
+
 $relatedProducts = [];
 if ($normalizedKeyword !== '') {
     $relatedCte = ",
@@ -687,13 +703,22 @@ $suggestions = $conn->query(
         </div>
     <?php endif; ?>
 
+
+    
     <?php
+
+    // ID => array (name, description, prices => array, cheapest price, stock status)
+
     $resultSections = [
         [$keyword ? 'Search Results' : 'All Products', $products, false]
     ];
+    if (!empty($altProducts)) {
+        $resultSections[] = ["Products that didn't quite fit your criteria", $altProducts, false];
+    }
     if (!empty($relatedProducts)) {
         $resultSections[] = ['Related Products', $relatedProducts, true];
     }
+
     ?>
     <?php foreach ($resultSections as [$heading, $sectionProducts, $isRelated]): ?>
     <h2 class="mb-4"><?= htmlspecialchars($heading) ?></h2>
@@ -701,7 +726,7 @@ $suggestions = $conn->query(
     <!-- Product cards -->
     <div class="row g-4">
 
-        <?php if (!empty($sectionProducts)): ?>
+        <?php if (!empty($sectionProducts) && (!($heading == "Products that didn't quite fit your criteria"))): ?>
 
             <?php foreach ($sectionProducts as $product): ?>
 
@@ -773,12 +798,58 @@ $suggestions = $conn->query(
                         </div>
                         
                     </div>
-
+                    <?php echo "<br>";?>
                 </div>
 
             <?php endforeach; ?>
 
-        <?php else: ?>
+        <?php elseif ($heading == "Products that didn't quite fit your criteria") : ?>
+            <?php foreach ($altProducts as $product): ?>
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="card h-100 shadow-sm itemCard">
+                    <!-- Picture placeholder -->
+                        <div class="product-image">
+                            <?= showItem($product["ItemName"]) ?>
+                        </div>
+
+                        <div class="card-body">
+                            <h5>
+                                <?= htmlspecialchars($product["ItemName"]) ?>
+                            </h5>
+
+                            <!-- Show prices from selected stores -->
+                            <p>
+                                Price: <b>$<?= htmlspecialchars($product["Price"]) ?></b>
+                            </p>
+
+                            <p> 
+                                <?= htmlspecialchars($product["Description"]) ?>
+                            </p>
+                            
+                            <p>
+                                <?= htmlspecialchars($product["Name"]) ?>
+                            </p>
+
+                            <p>
+                                <?= htmlspecialchars($product["StockStatus"]) ?>
+                            </p>
+
+                            <div style="display: flex; justify-content: right; place-items: right; margin: 5px;">
+                            <form method="POST" action="cart_handler.php">
+                                <input type="hidden" id="option" name="option" value="add">
+                                <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["StoreID"]?>">
+                                <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["ItemID"]?>">
+                                <button type="Submit" class="btn btn-primary" onclick>Add</button>
+                            </form>
+                        </div>
+                        </div>
+                        
+                    </div>
+
+                </div>  
+            <?php  endforeach;?>
+        <?php else : ?>
 
             <p>No products found.</p>
 
