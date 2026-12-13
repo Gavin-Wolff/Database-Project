@@ -49,7 +49,17 @@
     // this one will sort the items by their score and then return
     // it to return_ranked_scores
     function sort_items_by_score(array $items): array {
-
+        try {
+            $scores = array_column($items, "Score");
+            $success = array_multisort($scores, SORT_DESC, $items);
+            if($success){
+                return $items;
+            } else {
+                return [];
+            }
+        } catch (Throwable $e){
+            return ["Name" => "ERROR: There was a problem somewhere try again.", "Score" => 0];
+        }
     }
 
 
