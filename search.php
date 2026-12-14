@@ -266,10 +266,12 @@ try {
             $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores, false);
         }
         if(count($altProducts) === 0){
-         //echo "There are no results worth returning.";
+         echo "There are no results worth returning.";
         }
     }
 } catch (Throwable $e){
+    echo $e;
+    exit;
     // in case theres some error, just proceed as normal.
     $altProducts = [];
 }
@@ -797,7 +799,9 @@ $suggestions = $conn->query(
                                 <input type="hidden" id="option" name="option" value="add">
                                 <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["storeID"]?>">
                                 <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["itemID"]?>">
-                                <button type="Submit" class="btn btn-primary" onclick>Add</button>
+                                <?php if (isset($_SESSION["UID"])){
+                                    echo "<button type='Submit' class='btn btn-primary' onclick>Add</button>";
+                                }?>
                             </form>
                         </div>
                         
@@ -844,7 +848,9 @@ $suggestions = $conn->query(
                                 <input type="hidden" id="option" name="option" value="add">
                                 <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["StoreID"]?>">
                                 <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["ItemID"]?>">
-                                <button type="Submit" class="btn btn-primary" onclick>Add</button>
+                                <?php if (isset($_SESSION["UID"])){
+                                    echo "<button type='Submit' class='btn btn-primary' onclick>Add</button>";
+                                }?>
                             </form>
                         </div>
                         </div>
