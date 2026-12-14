@@ -797,7 +797,7 @@ $suggestions = $conn->query(
                                 <input type="hidden" id="option" name="option" value="add">
                                 <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["storeID"]?>">
                                 <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["itemID"]?>">
-                                <?php if (isset($_SESSION["UID"])){
+                                <?php if (isset($_SESSION["uid"])){
                                     echo "<button type='Submit' class='btn btn-primary' onclick>Add</button>";
                                 }?>
                             </form>
@@ -846,7 +846,7 @@ $suggestions = $conn->query(
                                 <input type="hidden" id="option" name="option" value="add">
                                 <input type="hidden" id="StoreName" name="StoreID" value="<?php echo $product["StoreID"]?>">
                                 <input type="hidden" id="ItemID" name="ItemID" value="<?php echo $product["ItemID"]?>">
-                                <?php if (isset($_SESSION["UID"])){
+                                <?php if (isset($_SESSION["uid"])){
                                     echo "<button type='Submit' class='btn btn-primary' onclick>Add</button>";
                                 }?>
                             </form>
