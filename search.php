@@ -260,12 +260,18 @@ $products = fetchSearchProducts($conn, $matchingCte . ' ' . sprintf($sql, 'match
 $altProducts = [];
 try {
     if(count($products) < 2 && (!empty($selectedStockStatus) || !empty($selectedCity) || !empty($selectedCounty) || !empty($selectedPriceRating) || !empty($selectedState) || !empty($selectedStores))) {
-        $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores);
+        if(count($products) == 1) {
+            $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores, true);
+        } else if(count($products) == 0){
+            $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores, false);
+        }
         if(count($altProducts) === 0){
-        //echo "There are no results worth returning.";
+         echo "There are no results worth returning.";
         }
     }
 } catch (Throwable $e){
+    echo $e;
+    exit;
     // in case theres some error, just proceed as normal.
     $altProducts = [];
 }
