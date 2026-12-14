@@ -266,12 +266,10 @@ try {
             $altProducts = return_ranked_scores($conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $selectedStores, false);
         }
         if(count($altProducts) === 0){
-         echo "There are no results worth returning.";
+         //echo "There are no results worth returning.";
         }
     }
 } catch (Throwable $e){
-    echo $e;
-    exit;
     // in case theres some error, just proceed as normal.
     $altProducts = [];
 }
