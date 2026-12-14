@@ -26,7 +26,7 @@
                 $exact[] = ["ItemName" => $row["ItemName"], "ItemID" => $row["ItemID"], "ParentItemID" => $row["ParentItemID"], "Description" => $row["Description"], "ItemType" => $row["ItemType"]];
             }
 
-            if($exact[1]["ItemType"] == "Product"){
+            if($exact[0]["ItemType"] == "Product"){
 
                 $itemID = $exact[0]["ItemID"];
 
@@ -89,6 +89,9 @@
                         $finalItems = sort_items_by_score($scores);
                         return $finalItems;
                     }
+                } else {
+                    $finalItems = sort_items_by_score($scores);
+                    return $finalItems;
                 }
     
             } else if($exact[0]["ItemType"] == "Category"){
@@ -108,6 +111,7 @@
                     throw new Exception("Item does not exist in the database");
                 }
             } else {
+                echo $exact[0]["ItemType"];
                 throw new Exception("Not sure how we got here pls investigate");
             }
 
@@ -115,7 +119,9 @@
             if($e == "Item does not exist in the database"){
                 // ? idk maybe do something different here
             }
-           return [];
+            echo $e;
+            exit;
+           //return [];
         }
         return [];
     }
@@ -388,13 +394,7 @@
             $index = $index + 1;
         }
 
-        $items = array_values($items);
-        $new = [];
-        for($i = 0; $i < 5; $i++){
-            $new[] = $items[$i];
-        }
-
-        return $new;
+        return $items;
     }
 
     // the point of this function is to take an item and determine what the cheapest price offering for that item is.
