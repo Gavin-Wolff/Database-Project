@@ -6,7 +6,7 @@
     // based on the distance/price rating/stock status. i made up all the criteria myself so if you think 
     // the weights should be different feel free to change them. i personally  think that distance/location
     // should have the most weight so that is reflected here. 
-    function return_ranked_scores(mysqli $conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $stores): array {
+    function return_ranked_scores(mysqli $conn, $keyword, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus, $stores, $listingExists): array {
 
         try {
             $sql = "SELECT * FROM item WHERE ItemName = ?";
@@ -72,56 +72,46 @@
                 // move on to broader category searching
                 if (count($scores) === 0) {
                     $scores = score_when_its_a_category($exact, $conn, $stores, $selectedCity, $selectedCounty, $selectedState, $selectedPriceRating, $selectedStockStatus);
-                    $cutoff = 0;
+                    $cutoff = 0.4;
                     $scores = eliminate_cutoff($scores, $cutoff);
 
                     // in this case there really are no good results. so  we return nothing.
                     if (count($scores) === 0 ) {
                         throw new Exception("There are no good results to display.");
                     } else {
-                        $finalItems = sort_items_by_score($scores);
+                        $finalItems = sort_items_by_score($scores, $stores, $listingExists);
                         return $finalItems;
                     }
 
-                    if(empty($others)){
-                        throw new Exception("Item does not exist in the database");
-                    } else {
-                        $finalItems = sort_items_by_score($scores);
-                        return $finalItems;
-                    }
                 } else {
-                    $finalItems = sort_items_by_score($scores);
+                    $finalItems = sort_items_by_score($scores, $stores, $listingExists);
                     return $finalItems;
                 }
     
             } else if($exact[0]["ItemType"] == "Category"){
                 $scores = score_when_its_a_category($exact, $conn, $stores, $selectedCity, $selectedCounty, $selectedState, $selectedPriceRating, $selectedStockStatus);
-                $cutoff = 0;
+                $cutoff = 0.3;
                 $scores = eliminate_cutoff($scores, $cutoff);
 
                 // in this case there really are no good results. so  we return nothing.
                 if (count($scores) === 0 ) {
                     throw new Exception("There are no good results to display.");
                 } else {
-                    $finalItems = sort_items_by_score($scores);
+                    $finalItems = sort_items_by_score($scores, $stores, $listingExists);
                     return $finalItems;
                 }
 
-                if(empty($others)){
-                    throw new Exception("Item does not exist in the database");
-                }
+            } else if(empty($others)) {
+                throw new Exception("Item does not exist in the database");
             } else {
-                echo $exact[0]["ItemType"];
-                throw new Exception("Not sure how we got here pls investigate");
+                throw new Exception("Something bad happened somewhere. Please investigate");
             }
 
         } catch (Throwable $e){
             if($e == "Item does not exist in the database"){
                 // ? idk maybe do something different here
             }
-            echo $e;
-            exit;
-           //return [];
+            return [];
         }
         return [];
     }
@@ -208,6 +198,7 @@
         foreach ($joinedStores as $store){
             $ind = 0;
             foreach ($items as $item){
+
                 $actualRating = $item["PriceRating"];
                 $actualStock = $item["StockStatus"];
                 $actualLat = $item["Latitude"];
@@ -224,6 +215,7 @@
                 $attributeScore = score_with_attributes($actualRating, $actualStock, $selectedPriceRating, $selectedStockStatus, $maxRating);
 
                 $score = (1 - ($distance/50)) * $attributeScore;
+
                 if(isset($items[$ind]["Score"])){
                     if($items[$ind]["Score"] < $score){
                         $items[$ind]["Score"] = $score;
@@ -354,14 +346,14 @@
     }
 
     // sorts the remaining items in the array by their "Score" value
-    function sort_items_by_score(array $items): array {
+    function sort_items_by_score(array $items, array $stores = [], $listingExists = false): array {
         try {
             $scores = array_column($items, "Score");
             $success = array_multisort($scores, SORT_DESC, $items);
 
             $ind = 0;
             foreach($items as $item){
-                if($item["Score"] == 1){
+                if($item["Score"] == 1 && !empty($stores) && in_array($item["StoreID"], $stores) && $listingExists){
                     unset($items[$ind]);
                 }
                 $ind = $ind + 1;
