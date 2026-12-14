@@ -54,7 +54,7 @@
                 <form action="login_handler.php" method="post">
 
                     <label for="email" style="color: rgb(12, 87, 52);">Email Address:</label>
-                    <input type="text" id="email" name="email" required placeholder="victor@example.com"  class="form-control rounded-3 border border-1 border-secondary-subtle" style="color: rgb(12, 87, 52);"><br>
+                    <input type="text" id="email" name="email" required placeholder="johnsmith@example.com"  class="form-control rounded-3 border border-1 border-secondary-subtle" style="color: rgb(12, 87, 52);"><br>
 
                     <label for="password"  style="color: rgb(12, 87, 52);">Password:</label>
                     <input type="password" id="password" name="password" required placeholder="********"  class="form-control rounded-3 border border-1 border-secondary-subtle" style="color: rgb(12, 87, 52);"><br><br>
