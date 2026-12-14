@@ -51,13 +51,13 @@
                 <form action="registration_handler.php" method="post">
 
                     <label for="fname" style="color: rgb(12, 87, 52);">First Name:</label>
-                    <input type="text" id="fname" name="fname" required placeholder="Victor" class="form-control rounded-3 border border-1 border-secondary-subtle" style="color: rgb(12, 87, 52);"><br>
+                    <input type="text" id="fname" name="fname" required placeholder="John" class="form-control rounded-3 border border-1 border-secondary-subtle" style="color: rgb(12, 87, 52);"><br>
                     
                     <label for="lname" style="color: rgb(12, 87, 52);">Last Name:</label>
-                    <input type="text" id="lname" name="lname" required placeholder="Wembanyama" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
+                    <input type="text" id="lname" name="lname" required placeholder="Smith" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
 
                     <label for="email" style="color: rgb(12, 87, 52);">Email Address:</label>
-                    <input type="text" id="email" name="email" required placeholder="victor@spurs.com" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
+                    <input type="text" id="email" name="email" required placeholder="johnsmith@example.com" class="form-control rounded-3 border border-1 border-secondary-subtle"><br>
 
                     <p>Password must be at least 8 characters long.</p>
 
