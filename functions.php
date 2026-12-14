@@ -387,8 +387,14 @@
             }
             $index = $index + 1;
         }
+
         $items = array_values($items);
-        return $items;
+        $new = [];
+        for($i = 0; $i < 5; $i++){
+            $new[] = $items[$i];
+        }
+
+        return $new;
     }
 
     // the point of this function is to take an item and determine what the cheapest price offering for that item is.
