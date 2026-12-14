@@ -151,6 +151,7 @@
             $scores = score_with_stores($others, $conn, $stores, $selectedPriceRating, $selectedStockStatus);
         } else {
             $scores = score_with_location($others, $conn, $selectedCity, $selectedState, $selectedCounty, $selectedPriceRating, $selectedStockStatus);
+
         }
         return $scores;
     }
@@ -161,7 +162,6 @@
     // calculates the score that each product has with each of the stores, in case its a different value. the highest score for each
     // product gets kept.
     function score_with_stores(array $items, mysqli $conn, $stores, $selectedPriceRating, $selectedStockStatus): array {
-    
         $sql = "SELECT MAX(PriceRating) FROM store";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
@@ -280,6 +280,13 @@
                 if($item["State"] == $selectedState){
                     $score = $score + 0.7;
                 }
+                $items[$ind]["Score"] = $score;
+                $ind = $ind + 1;
+            }
+        } else {
+            $ind = 0;
+            foreach($items as $item){
+                $score = score_with_attributes($item["PriceRating"], $item["StockStatus"], $selectedPriceRating, $selectedStockStatus, $maxRating);
                 $items[$ind]["Score"] = $score;
                 $ind = $ind + 1;
             }
